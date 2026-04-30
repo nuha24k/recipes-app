@@ -30,9 +30,7 @@ class HomePage extends StatelessWidget {
                   CircleAvatar(
                     radius: 20,
                     backgroundColor: Colors.grey.shade800,
-                    backgroundImage: const NetworkImage(
-                      'https://ui-avatars.com/api/?name=User&background=random&color=fff',
-                    ),
+                    child: const Icon(Icons.person, color: Colors.white, size: 24),
                   ),
                 ],
               ),
@@ -91,30 +89,38 @@ class HomePage extends StatelessWidget {
 
               // Recipe List
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(top: 8, bottom: 32),
-                  clipBehavior: Clip.none,
-                  children: const [
-                    RecipeCard(
-                      title: 'Chicken legs\nin batter',
-                      metadata: '40 mins • 181 kcal',
-                      imageUrl: 'https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?q=80&w=600&auto=format&fit=crop',
-                      imageOnRight: false,
-                    ),
-                    RecipeCard(
-                      title: 'Fried eggs\nwith bacon',
-                      metadata: '40 mins • 181 kcal',
-                      imageUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=600&auto=format&fit=crop',
-                      imageOnRight: true,
-                    ),
-                    RecipeCard(
-                      title: 'Borsch with\nchicken',
-                      metadata: '40 mins • 181 kcal',
-                      imageUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?q=80&w=600&auto=format&fit=crop',
-                      imageOnRight: false,
-                      isRecipeOfTheWeek: true,
-                    ),
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: const VerticalRecipeCard(
+                              title: 'Crispy Chicken Drumsticks',
+                              metadata: '40 min  181 kcal',
+                              imageUrl: 'https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?q=80&w=600&auto=format&fit=crop',
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: const VerticalRecipeCard(
+                              title: 'Egg & Bacon Breakfast',
+                              metadata: '20 min  250 kcal',
+                              imageUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=600&auto=format&fit=crop',
+                              isTopPick: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      const HorizontalRecipeCard(
+                        title: 'Hearty Borscht',
+                        metadata: '60 min  300 kcal',
+                        imageUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?q=80&w=600&auto=format&fit=crop',
+                      ),
+                      const SizedBox(height: 32),
+                    ],
+                  ),
                 ),
               ),
             ],
