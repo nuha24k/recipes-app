@@ -1,158 +1,211 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../widgets/recipe_card.dart';
+import '../bloc/home_bloc.dart';
+import '../bloc/home_event.dart';
+import '../bloc/home_state.dart';
+import '../../data/repositories/home_repository.dart';
+import '../../data/models/meal_model.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF121212), // Deep dark background
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return BlocProvider(
+      create: (context) => HomeBloc(repository: HomeRepository())..add(FetchHomeData()),
+      child: Scaffold(
+        backgroundColor: const Color(0xFF121212), // Deep dark background
+        body: const _HomePageBody(),
+        bottomNavigationBar: BottomNavigationBar(
+          backgroundColor: const Color(0xFF1A1A1A),
+          selectedItemColor: Colors.white,
+          unselectedItemColor: Colors.grey,
+          showSelectedLabels: false,
+          showUnselectedLabels: false,
+          type: BottomNavigationBarType.fixed,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.favorite_border_rounded),
+              label: 'Saved',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_bag_outlined),
+              label: 'Cart',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline_rounded),
+              label: 'Profile',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HomePageBody extends StatelessWidget {
+  const _HomePageBody();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: BlocBuilder<HomeBloc, HomeState>(
+        builder: (context, state) {
+          if (state is HomeInitial || state is HomeLoading) {
+            return const Center(child: CircularProgressIndicator(color: Colors.white));
+          } else if (state is HomeError) {
+            return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
+          } else if (state is HomeLoaded) {
+            return _buildContent(context, state);
+          }
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, HomeLoaded state) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          // Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 16),
-              // Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Recipes',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.grey.shade800,
-                    child: const Icon(Icons.person, color: Colors.white, size: 24),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Search Bar
-              TextField(
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: 'Search',
-                  hintStyle: const TextStyle(color: Colors.grey),
-                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  filled: true,
-                  fillColor: Colors.transparent,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(32),
-                    borderSide: BorderSide(color: Colors.grey.shade800),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(32),
-                    borderSide: const BorderSide(color: Colors.white),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Filter Chips
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildFilterChip('Quick to cook', isSelected: true),
-                    const SizedBox(width: 12),
-                    _buildFilterChip('Dietary'),
-                    const SizedBox(width: 12),
-                    _buildFilterChip('Meat'),
-                    const SizedBox(width: 12),
-                    _buildFilterChip('Vegan'),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              // Section Title
               const Text(
-                'Ready to cook',
+                'Recipes',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 24,
+                  fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  height: 1.2,
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // Recipe List
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: const VerticalRecipeCard(
-                              title: 'Crispy Chicken Drumsticks',
-                              metadata: '40 min  181 kcal',
-                              imageUrl: 'https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?q=80&w=600&auto=format&fit=crop',
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: const VerticalRecipeCard(
-                              title: 'Egg & Bacon Breakfast',
-                              metadata: '20 min  250 kcal',
-                              imageUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=600&auto=format&fit=crop',
-                              isTopPick: true,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      const HorizontalRecipeCard(
-                        title: 'Hearty Borscht',
-                        metadata: '60 min  300 kcal',
-                        imageUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?q=80&w=600&auto=format&fit=crop',
-                      ),
-                      const SizedBox(height: 32),
-                    ],
-                  ),
-                ),
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: Colors.grey.shade800,
+                child: const Icon(Icons.person, color: Colors.white, size: 24),
               ),
             ],
           ),
-        ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF1A1A1A),
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.grey,
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
-            label: 'Home',
+          const SizedBox(height: 24),
+
+          // Search Bar
+          TextField(
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: 'Search',
+              hintStyle: const TextStyle(color: Colors.grey),
+              prefixIcon: const Icon(Icons.search, color: Colors.grey),
+              filled: true,
+              fillColor: Colors.transparent,
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(32),
+                borderSide: BorderSide(color: Colors.grey.shade800),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(32),
+                borderSide: const BorderSide(color: Colors.white),
+              ),
+            ),
+            onSubmitted: (value) {
+              if (value.trim().isNotEmpty) {
+                context.read<HomeBloc>().add(SearchRecipes(value));
+              }
+            },
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite_border_rounded),
-            label: 'Saved',
+          const SizedBox(height: 24),
+
+          // Filter Chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: state.categories.map((category) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: GestureDetector(
+                    onTap: () {
+                      context.read<HomeBloc>().add(SelectCategory(category.name));
+                    },
+                    child: _buildFilterChip(
+                      category.name,
+                      isSelected: state.activeCategory == category.name,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag_outlined),
-            label: 'Cart',
+          const SizedBox(height: 32),
+
+          // Section Title
+          Text(
+            state.searchQuery.isNotEmpty ? 'Search Results' : 'Ready to cook',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              height: 1.2,
+            ),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            label: 'Profile',
+          const SizedBox(height: 24),
+
+          // Recipe List
+          Expanded(
+            child: state.meals.isEmpty
+                ? const Center(child: Text("No recipes found.", style: TextStyle(color: Colors.grey)))
+                : SingleChildScrollView(
+                    child: _buildBentoLayout(state.meals),
+                  ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBentoLayout(List<MealModel> meals) {
+    List<Widget> leftCol = [];
+    List<Widget> rightCol = [];
+
+    for (int i = 0; i < meals.length; i++) {
+      final meal = meals[i];
+      // alternate heights for bento effect: 280, 220
+      final isTall = (i % 4 == 0) || (i % 4 == 3); // 280 on left (0), 220 on right (1), 220 on left (2), 280 on right (3) - wait, this creates stagger.
+      // Let's just alternate based on index
+      final height = isTall ? 280.0 : 220.0;
+      
+      final card = Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: VerticalRecipeCard(
+          title: meal.name,
+          metadata: meal.category ?? meal.area ?? 'Delicious',
+          imageUrl: meal.thumb,
+          height: height,
+        ),
+      );
+
+      if (i % 2 == 0) {
+        leftCol.add(card);
+      } else {
+        rightCol.add(card);
+      }
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Column(children: leftCol)),
+        const SizedBox(width: 16),
+        Expanded(child: Column(children: rightCol)),
+      ],
     );
   }
 
